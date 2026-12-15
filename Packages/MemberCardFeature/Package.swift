@@ -17,7 +17,8 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "MemberCardFeature"
+            name: "MemberCardFeature",
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "MemberCardFeatureTests",

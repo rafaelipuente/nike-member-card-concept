@@ -3,6 +3,7 @@ import SwiftUI
 public struct ProfileScreen: View {
     @Bindable var viewModel: ProfileViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var skinsNamespace
 
     public init(viewModel: ProfileViewModel) {
         self.viewModel = viewModel
@@ -11,7 +12,7 @@ public struct ProfileScreen: View {
     public var body: some View {
         ZStack {
             profile
-                .allowsHitTesting(!viewModel.isPassPresented)
+                .allowsHitTesting(!viewModel.isPassPresented && !viewModel.isPickerPresented)
             if viewModel.isPassPresented {
                 MemberPassView(
                     name: viewModel.displayName,
@@ -23,8 +24,50 @@ public struct ProfileScreen: View {
                 .transition(reduceMotion ? .opacity : .passFlip)
                 .zIndex(1)
             }
+            if viewModel.isPickerPresented {
+                SkinPicker(viewModel: viewModel, namespace: skinsNamespace, onClose: closePicker)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .zIndex(2)
+            }
+            if viewModel.motionDemo {
+                TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: reduceMotion)) { timeline in
+                    Color.clear
+                        .frame(width: 0, height: 0)
+                        .onChange(of: timeline.date) { _, date in
+                            viewModel.applyDemo(date: date)
+                        }
+                }
+            }
         }
         .preferredColorScheme(.dark)
+        .onAppear {
+            viewModel.setReduceMotion(reduceMotion)
+            viewModel.startSensors()
+        }
+        .onDisappear {
+            viewModel.stopSensors()
+        }
+        .onChange(of: reduceMotion) { _, value in
+            viewModel.setReduceMotion(value)
+            if !value {
+                viewModel.startSensors()
+            }
+        }
+        .onChange(of: viewModel.celebratingSkinID) { _, id in
+            guard id != nil else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(1200))
+                if viewModel.celebratingSkinID == id {
+                    viewModel.celebratingSkinID = nil
+                }
+            }
+        }
+    }
+
+    private func closePicker() {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) {
+            viewModel.isPickerPresented = false
+        }
     }
 
     private var profile: some View {
@@ -86,24 +129,43 @@ public struct ProfileScreen: View {
     }
 
     private var card: some View {
-        Button(action: presentPass) {
-            Group {
-                switch viewModel.cardStyle {
-                case .baseline:
+        Group {
+            switch viewModel.cardStyle {
+            case .baseline:
+                Button(action: presentPass) {
                     BaselineMemberCard(sinceYear: viewModel.memberSinceYear)
-                case .redesign:
-                    RedesignPlaceholderCard(sinceYear: viewModel.memberSinceYear)
                 }
+                .buttonStyle(.plain)
+            case .redesign:
+                SkinCard(
+                    skin: viewModel.selectedSkin,
+                    sinceYear: viewModel.memberSinceYear,
+                    stripeCount: YearStripes.count(completedYears: viewModel.stats.years),
+                    motion: viewModel.motion,
+                    reducesMotion: reduceMotion,
+                    animates: !reduceMotion,
+                    useShader: true,
+                    celebrates: viewModel.celebratingSkinID == viewModel.selectedSkin.id,
+                    onOpenPass: presentPass,
+                    onOpenPicker: openPicker,
+                    onPress: viewModel.setPressing,
+                    onDrag: viewModel.updateDrag,
+                    onDragEnd: viewModel.endDrag
+                )
             }
         }
-        .buttonStyle(.plain)
         .rotation3DEffect(
             .degrees(viewModel.isPassPresented && !reduceMotion ? 88 : 0),
             axis: (x: 0, y: 1, z: 0),
             anchor: .center,
             perspective: 0.55
         )
-        .accessibilityHint("Shows the member pass")
+    }
+
+    private func openPicker() {
+        withAnimation(.spring(response: 0.46, dampingFraction: 0.86)) {
+            viewModel.isPickerPresented = true
+        }
     }
 
     private var messagesRow: some View {
@@ -163,7 +225,7 @@ public struct ProfileScreen: View {
     }
 
     private var prototype: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             Text("Card style")
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(Theme.secondaryText)
@@ -173,17 +235,40 @@ public struct ProfileScreen: View {
                 }
             }
             .pickerStyle(.segmented)
-            Text("\(viewModel.completedYears) years · \(viewModel.tier.title)")
+            Text("\(viewModel.completedYears) years · \(viewModel.selectedSkin.name)")
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(.white)
-            Text("Baseline is this screen. Redesign is a placeholder until a later phase.")
+            Text("Redesign is the living card. Drag it to tilt. The name on the card opens skins.")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.tertiaryText)
                 .fixedSize(horizontal: false, vertical: true)
+            Button("Open skins") {
+                viewModel.cardStyle = .redesign
+                openPicker()
+            }
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.white)
+            statStepper("Years", value: viewModel.stats.years, set: viewModel.setYears)
+            statStepper("Purchases", value: viewModel.stats.purchaseCount, set: viewModel.setPurchaseCount)
+            statStepper("Streak", value: viewModel.stats.purchaseStreak, set: viewModel.setPurchaseStreak)
+            statStepper("Launch wins", value: viewModel.stats.launchWins, set: viewModel.setLaunchWins)
+            Button("Flare") {
+                viewModel.flare()
+            }
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(.white)
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 36)
+    }
+
+    private func statStepper(_ title: String, value: Int, set: @escaping (Int) -> Void) -> some View {
+        Stepper(value: Binding(get: { value }, set: set), in: 0...20) {
+            Text("\(title) \(value)")
+                .font(.system(size: 15))
+                .foregroundStyle(.white)
+        }
     }
 
     private func hairline(leading: CGFloat) -> some View {

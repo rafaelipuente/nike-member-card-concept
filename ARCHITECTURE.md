@@ -82,7 +82,7 @@ The card rotates in 3D from the spring tilt. Foil is a holographic sheen: layere
 
 ### Phase 3 — flip to the pass
 
-Tap the pass row. `rotation3DEffect` on the Y axis flips the card with a spring. The back is the pass: member name, the fake id, and a QR image. The QR is a `CIQRCodeGenerator` filter over the fake member id, scaled without interpolation so the modules stay crisp. Drag down moves the card with the finger; past a threshold it springs away and the front returns. Reduce Motion uses a crossfade instead of the spin.
+Built ahead of phase 2. Tapping the member card, including the pass row, springs a 3D flip into the full Member Pass screen. The pass shows Alex Rivera, "Member Since May 2015", a QR code, a short original description, and two original benefits. The code is a `CIQRCodeGenerator` image of the fake member id, drawn with nearest-neighbor scaling so the modules stay crisp. Drag down past a threshold, or the Back button, plays the flip in reverse. Reduce Motion crossfades instead. While the pass is visible the screen brightness is set to maximum and the previous value is restored on dismiss. In the simulator that brightness change may do nothing.
 
 ### Phase 4 — skins, picker, unlocks
 
@@ -173,6 +173,7 @@ Phase 6. `ImageRenderer` snapshots the card view at screen scale. `ShareLink` ha
 - Phase 4 adds unit tests for the unlock engine with injected stats. No clocks, no motion.
 - Snapshots stay on resting, motion-free frames. Shader and tilt behavior are checked in the simulator with the drag fallback, not with a pixel-perfect motion test.
 - Phase 1 includes the membership and view-model tests, plus the resting baseline-card snapshot. The full profile screen, the redesign placeholder, and other iOS versions are not snapshotted.
+- Phase 3 tests the QR payload and pixel size, the "Member Since" line, and a snapshot of the pass. The flip, the drag, Reduce Motion, and the brightness change are not automated.
 
 ## Explicitly out of phase 1
 

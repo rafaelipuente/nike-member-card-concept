@@ -24,7 +24,7 @@ The README speaks in the owner's voice about why the concept exists. That story 
 
 Status: accepted
 
-The member is Alex Rivera, a member since 12 March 2015, id `ARC-2015-7K4M`, email `alex.rivera@example.com`, phone `(415) 555-0198`. There is no network, no backend, and no sign-in. Real names, emails, and photos from the reference capture are not in the project.
+The member is Alex Rivera, a member since 1 May 2015, id `ARC-2015-7K4M`, email `alex.rivera@example.com`, phone `(415) 555-0198`. There is no network, no backend, and no sign-in. Real names, emails, and photos from the reference capture are not in the project.
 
 ## ADR 004 — Simulator builds do not sign
 

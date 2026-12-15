@@ -2,6 +2,32 @@
 
 Unofficial concept. Not affiliated with Nike. Newest entries at the top.
 
+## 2026-12-14 — Phase 3 member pass
+
+### Built
+
+The member pass, ahead of the tilt work.
+
+- Full pass screen: back button, "Member Pass", Alex Rivera, "Member Since May 2015", a large code, original description, two original benefits, and the same tab bar
+- The code is generated on device from the fake member id and scaled without smoothing
+- Tapping the profile card flips into that screen with a spring. Dragging down or tapping Back flips it away. Reduce Motion crossfades
+- While the pass is open, screen brightness goes to maximum and the previous level is restored on the way out
+- Alex's join date is 1 May 2015 so the pass line matches the month
+
+### Decisions
+
+The pass is its own screen, not a second face squeezed into the small profile card. The flip is the way in and out. Benefit lines are written for ARC. Nothing was copied from the reference pass, including the code, the name, and the sentences under it.
+
+### Problems
+
+The first snapshot run recorded the image and failed on purpose. The next run matched it. Decoding the generated code in a unit test confirmed the member id round-trips. Brightness was not checked on a device. The simulator often ignores `UIScreen` brightness, which is acceptable for this step.
+
+### Tests
+
+14 tests, 0 failures, on iPhone 16 Pro / iOS 18.5. That includes the earlier 8, plus 3 pass-code tests, 2 "Member Since" view-model tests, and 1 pass snapshot.
+
+Untested: the flip and the reverse drag were not driven in the simulator, Reduce Motion was not switched on, brightness was not measured, and the pass was not opened by a tap for the screenshot. The screenshot used a launch flag that shows the pass immediately. Other iOS versions were not compared. Phase 2 is still unbuilt.
+
 ## 2026-12-14 — Phase 1 tests and screenshot
 
 ### Built

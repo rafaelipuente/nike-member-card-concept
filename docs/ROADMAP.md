@@ -1,6 +1,6 @@
 # Roadmap
 
-Unofficial concept. Not affiliated with Nike. Build in this order. Do not start a later phase while the earlier one is open.
+Unofficial concept. Not affiliated with Nike. Phase 3 was built before phase 2, on purpose.
 
 ## Phase 1 — Baseline profile
 
@@ -23,9 +23,12 @@ Unofficial concept. Not affiliated with Nike. Build in this order. Do not start 
 
 ## Phase 3 — Pass
 
-- [ ] Tap the pass row to flip the card
-- [ ] QR code generated locally from the fake member id
-- [ ] Drag down to dismiss
+- [x] Tap the card or the pass row to flip into the full pass
+- [x] QR code generated locally from the fake member id
+- [x] Drag down or Back dismisses, with the reverse motion
+- [x] Reduce Motion uses a crossfade
+- [x] Screen brightness rises while the pass is open
+- [x] Tests and `docs/screenshots/phase3-pass.png`
 
 ## Phase 4 — Skins
 

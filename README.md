@@ -26,11 +26,11 @@ xcodebuild -project MemberCard.xcodeproj -scheme MemberCard -destination 'platfo
 
 If more than one iPhone 16 Pro is installed, add `OS=` so Xcode can tell them apart, or pick the simulator in the Xcode destination menu.
 
-Scroll past Settings for the card-style switch. Baseline is this screen. Redesign is only a placeholder.
+Scroll past Settings for the card-style switch. Baseline is this screen. Redesign is only a placeholder. Tap the member card to open the pass. Drag down, or use Back, to close it.
 
 ## Phase 1 status
 
-The profile screen builds and runs. Membership years and tier are covered by unit tests. A snapshot of the baseline card is checked in. The launched screen is [docs/screenshots/phase1.png](docs/screenshots/phase1.png). See [docs/DEVLOG.md](docs/DEVLOG.md).
+The profile screen builds and runs. Membership years and tier are covered by unit tests. A snapshot of the baseline card is checked in. The launched profile is [docs/screenshots/phase1.png](docs/screenshots/phase1.png). The member pass is [docs/screenshots/phase3-pass.png](docs/screenshots/phase3-pass.png). See [docs/DEVLOG.md](docs/DEVLOG.md).
 
 ## Tests
 

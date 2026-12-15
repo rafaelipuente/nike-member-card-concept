@@ -12,9 +12,19 @@ let package = Package(
             targets: ["MemberCardFeature"]
         )
     ],
+    dependencies: [
+        .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", from: "1.19.7")
+    ],
     targets: [
         .target(
             name: "MemberCardFeature"
+        ),
+        .testTarget(
+            name: "MemberCardFeatureTests",
+            dependencies: [
+                "MemberCardFeature",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing")
+            ]
         )
     ]
 )

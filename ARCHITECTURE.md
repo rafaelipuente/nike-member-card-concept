@@ -172,7 +172,7 @@ Phase 6. `ImageRenderer` snapshots the card view at screen scale. `ShareLink` ha
 - Snapshot test of the baseline card with pointfreeco/swift-snapshot-testing, fixed size, dark traits, scale 3. Recorded on the iPhone 16 Pro simulator and checked in.
 - Phase 4 adds unit tests for the unlock engine with injected stats. No clocks, no motion.
 - Snapshots stay on resting, motion-free frames. Shader and tilt behavior are checked in the simulator with the drag fallback, not with a pixel-perfect motion test.
-- Phase 1 does not include these tests yet. They are the rest of this phase.
+- Phase 1 includes the membership and view-model tests, plus the resting baseline-card snapshot. The full profile screen, the redesign placeholder, and other iOS versions are not snapshotted.
 
 ## Explicitly out of phase 1
 

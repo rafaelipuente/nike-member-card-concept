@@ -9,9 +9,9 @@ Unofficial concept. Not affiliated with Nike. Build in this order. Do not start 
 - [x] Dark profile screen and baseline member card
 - [x] Debug switch to a redesign placeholder
 - [x] Membership years and tier on the view model
-- [ ] XCTest for years and tiers
-- [ ] Snapshot test of the baseline card
-- [ ] Simulator screenshot at `docs/screenshots/phase1.png`
+- [x] XCTest for years and tiers
+- [x] Snapshot test of the baseline card
+- [x] Simulator screenshot at `docs/screenshots/phase1.png`
 
 ## Phase 2 — Tilt, foil, squish
 

@@ -30,7 +30,17 @@ Scroll past Settings for the card-style switch. Baseline is this screen. Redesig
 
 ## Phase 1 status
 
-The profile screen builds and runs. Membership years and tier live on the view model. Unit tests, the snapshot test, and `docs/screenshots/phase1.png` are still part of this phase and are not in the repo yet. See [docs/DEVLOG.md](docs/DEVLOG.md).
+The profile screen builds and runs. Membership years and tier are covered by unit tests. A snapshot of the baseline card is checked in. The launched screen is [docs/screenshots/phase1.png](docs/screenshots/phase1.png). See [docs/DEVLOG.md](docs/DEVLOG.md).
+
+## Tests
+
+From `Packages/MemberCardFeature`:
+
+```sh
+xcodebuild test -scheme MemberCardFeature -destination 'platform=iOS Simulator,name=iPhone 16 Pro,OS=18.5'
+```
+
+`OS=18.5` picks one simulator when several iPhone 16 Pro devices are installed. The snapshot was recorded on that simulator. Another iOS version can fail the image compare even when the layout is fine.
 
 ## Docs
 

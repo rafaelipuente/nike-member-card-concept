@@ -2,6 +2,36 @@
 
 Unofficial concept. Not affiliated with Nike. Newest entries at the top.
 
+## 2026-12-14 — Phase 1 tests and screenshot
+
+### Built
+
+- Unit tests for completed years, tier bands, and the Alex Rivera view model
+- Snapshot test of the baseline card, recorded on the iPhone 16 Pro simulator (iOS 18.5)
+- `docs/screenshots/phase1.png` from that simulator after launching the app
+- The card keeps a fixed height so the gap sits under it, not inside it
+- The mark is a ring with a small dot, so it does not read as a face or a swoosh
+
+### Problems
+
+The first snapshot run failed on purpose: with no image on disk the library records one and asks for a second run. The second run passed.
+
+`SNAPSHOT_TESTING_RECORD=all` did not reach the test process through `xcodebuild`, so a changed layout did not overwrite the old image. Deleting the snapshot and running again recorded the new one.
+
+The card's inner spacer was eating the space meant for the gap above Settings, so the card grew to fill the screen. A fixed card height fixed that. The settings block is padded inside the first screen so the tab bar does not cover the email.
+
+Running tests as `-scheme MemberCardFeature` on the app project fails with "Scheme MemberCardFeature is not currently configured for the test action." The same scheme works from `Packages/MemberCardFeature`.
+
+### Tests
+
+8 tests, 0 failures, on iPhone 16 Pro / iOS 18.5:
+
+- 3 membership tests passed
+- 4 view model tests passed
+- 1 baseline card snapshot passed
+
+Untested: the redesign placeholder has no snapshot, the full profile screen has no snapshot, other iOS versions were not compared, and the card-style control was not tapped in the simulator (the view model switch is unit tested). Motion, the pass, skins, the locker, and share are not built.
+
 ## 2026-12-14 — Phase 1 baseline, first push
 
 ### Built

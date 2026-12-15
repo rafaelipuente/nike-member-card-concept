@@ -24,6 +24,18 @@ final class ProfileViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.cardStyle, .redesign)
     }
 
+    func testMemberSinceLineUsesMonthAndYear() {
+        let viewModel = ProfileViewModel(now: referenceDay)
+        XCTAssertEqual(viewModel.memberSinceLine, "Member Since May 2015")
+    }
+
+    func testMemberSinceLineFollowsTheJoinMonth() {
+        var profile = MemberProfile.alexRivera
+        profile.memberSince = MemberCalendar.date(year: 2018, month: 11, day: 2)
+        let viewModel = ProfileViewModel(profile: profile, now: referenceDay)
+        XCTAssertEqual(viewModel.memberSinceLine, "Member Since November 2018")
+    }
+
     func testTwoCompletedYearsStayBronze() {
         var profile = MemberProfile.alexRivera
         profile.memberSince = MemberCalendar.date(year: 2024, month: 6, day: 1)

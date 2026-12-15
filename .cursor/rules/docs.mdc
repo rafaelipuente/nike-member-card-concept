@@ -1,0 +1,13 @@
+---
+description: Update the project docs with every change
+alwaysApply: true
+---
+
+Every change in this repository updates the docs in the same change:
+
+- Add a dated entry to docs/DEVLOG.md: what changed, why, problems and fixes, test results, and what is still untested.
+- Update the checkboxes in docs/ROADMAP.md when work starts or finishes.
+- If the structure, motion plan, skins, or phase scope changes, update ARCHITECTURE.md.
+- If setup, run, or test steps change, update README.md.
+- Keep the disclaimer: this is an unofficial concept and it is not affiliated with Nike.
+- Do not add Nike marks, Nike product photos, Nike fonts, real personal data, secrets, or network calls.

@@ -18,8 +18,8 @@ public struct ProfileScreen: View {
                             Spacer(minLength: 28)
                             settings
                         }
+                        .padding(.bottom, 76)
                         .frame(minHeight: proxy.size.height)
-                        .padding(.bottom, 88)
                         prototype
                     }
                 }

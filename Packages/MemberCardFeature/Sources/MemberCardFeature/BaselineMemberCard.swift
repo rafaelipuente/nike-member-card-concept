@@ -7,7 +7,8 @@ struct CardSurface<Content: View>: View {
     var body: some View {
         content()
             .padding(22)
-            .frame(maxWidth: .infinity, minHeight: 214, alignment: .topLeading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(height: 208)
             .background {
                 RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous)
                     .fill(Theme.cardFill)

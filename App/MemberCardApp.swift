@@ -1,3 +1,4 @@
+import Foundation
 import MemberCardFeature
 import SwiftUI
 
@@ -5,7 +6,11 @@ import SwiftUI
 struct MemberCardApp: App {
     var body: some Scene {
         WindowGroup {
-            ProfileScreen(viewModel: ProfileViewModel())
+            ProfileScreen(
+                viewModel: ProfileViewModel(
+                    isPassPresented: ProcessInfo.processInfo.arguments.contains("-showMemberPass")
+                )
+            )
         }
     }
 }

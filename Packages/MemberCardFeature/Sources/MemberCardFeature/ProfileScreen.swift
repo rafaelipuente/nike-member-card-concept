@@ -2,12 +2,32 @@ import SwiftUI
 
 public struct ProfileScreen: View {
     @Bindable var viewModel: ProfileViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(viewModel: ProfileViewModel) {
         self.viewModel = viewModel
     }
 
     public var body: some View {
+        ZStack {
+            profile
+                .allowsHitTesting(!viewModel.isPassPresented)
+            if viewModel.isPassPresented {
+                MemberPassView(
+                    name: viewModel.displayName,
+                    memberSinceLine: viewModel.memberSinceLine,
+                    memberID: viewModel.profile.memberID,
+                    adjustsBrightness: true,
+                    onDismiss: dismissPass
+                )
+                .transition(reduceMotion ? .opacity : .passFlip)
+                .zIndex(1)
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private var profile: some View {
         ZStack {
             Theme.canvas.ignoresSafeArea()
             GeometryReader { proxy in
@@ -30,7 +50,24 @@ public struct ProfileScreen: View {
             ProfileTabBar()
                 .padding(.bottom, 8)
         }
-        .preferredColorScheme(.dark)
+    }
+
+    private var passAnimation: Animation {
+        reduceMotion
+            ? .easeInOut(duration: 0.25)
+            : .spring(response: 0.52, dampingFraction: 0.8)
+    }
+
+    private func presentPass() {
+        withAnimation(passAnimation) {
+            viewModel.isPassPresented = true
+        }
+    }
+
+    private func dismissPass() {
+        withAnimation(passAnimation) {
+            viewModel.isPassPresented = false
+        }
     }
 
     private var header: some View {
@@ -49,14 +86,24 @@ public struct ProfileScreen: View {
     }
 
     private var card: some View {
-        Group {
-            switch viewModel.cardStyle {
-            case .baseline:
-                BaselineMemberCard(sinceYear: viewModel.memberSinceYear)
-            case .redesign:
-                RedesignPlaceholderCard(sinceYear: viewModel.memberSinceYear)
+        Button(action: presentPass) {
+            Group {
+                switch viewModel.cardStyle {
+                case .baseline:
+                    BaselineMemberCard(sinceYear: viewModel.memberSinceYear)
+                case .redesign:
+                    RedesignPlaceholderCard(sinceYear: viewModel.memberSinceYear)
+                }
             }
         }
+        .buttonStyle(.plain)
+        .rotation3DEffect(
+            .degrees(viewModel.isPassPresented && !reduceMotion ? 88 : 0),
+            axis: (x: 0, y: 1, z: 0),
+            anchor: .center,
+            perspective: 0.55
+        )
+        .accessibilityHint("Shows the member pass")
     }
 
     private var messagesRow: some View {
@@ -173,57 +220,6 @@ private struct SettingsValueRow: View {
         .frame(maxWidth: .infinity)
         .background(Theme.grouped)
         .accessibilityElement(children: .combine)
-    }
-}
-
-private struct TabSpec: Identifiable {
-    let id: String
-    let icon: String
-    let selected: Bool
-}
-
-private struct ProfileTabBar: View {
-    private let tabs = [
-        TabSpec(id: "Feed", icon: "house", selected: false),
-        TabSpec(id: "In Stock", icon: "shoeprints.fill", selected: false),
-        TabSpec(id: "Upcoming", icon: "calendar", selected: false),
-        TabSpec(id: "Maps", icon: "mappin", selected: false),
-        TabSpec(id: "Profile", icon: "person.fill", selected: true)
-    ]
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(tabs) { tab in
-                VStack(spacing: 4) {
-                    Image(systemName: tab.icon)
-                        .font(.system(size: 18))
-                    Text(tab.id)
-                        .font(.system(size: 10, weight: .medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .foregroundStyle(tab.selected ? Color.white : Theme.secondaryText)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
-                .background {
-                    if tab.selected {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(Color.black.opacity(0.5))
-                    }
-                }
-                .accessibilityAddTraits(tab.selected ? .isSelected : [])
-            }
-        }
-        .padding(4)
-        .background {
-            Capsule(style: .continuous)
-                .fill(.ultraThinMaterial)
-                .overlay {
-                    Capsule(style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.16), lineWidth: 0.5)
-                }
-        }
-        .padding(.horizontal, 12)
     }
 }
 

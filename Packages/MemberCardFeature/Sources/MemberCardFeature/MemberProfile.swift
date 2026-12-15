@@ -29,7 +29,7 @@ public struct MemberProfile: Equatable, Sendable {
         lastName: "Rivera",
         email: "alex.rivera@example.com",
         phone: "(415) 555-0198",
-        memberSince: MemberCalendar.date(year: 2015, month: 3, day: 12),
+        memberSince: MemberCalendar.date(year: 2015, month: 5, day: 1),
         memberID: "ARC-2015-7K4M"
     )
 }

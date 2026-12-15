@@ -1,6 +1,6 @@
 # Roadmap
 
-Unofficial concept. Not affiliated with Nike. Phase 3 was built before phase 2, on purpose.
+Unofficial concept. Not affiliated with Nike. Phase 3 was built before phase 2. Tilt, the pass, and the first skins are in the tree.
 
 ## Phase 1 — Baseline profile
 
@@ -13,13 +13,16 @@ Unofficial concept. Not affiliated with Nike. Phase 3 was built before phase 2, 
 - [x] Snapshot test of the baseline card
 - [x] Simulator screenshot at `docs/screenshots/phase1.png`
 
-## Phase 2 — Tilt, foil, squish
+## Phase 2 — Tilt, glare, squish
 
-- [ ] Core Motion tilt source
-- [ ] Drag-gesture tilt for the simulator and as the idle fallback
-- [ ] Spring on the tilt angles
-- [ ] Holo foil and specular glare from a visual recipe
-- [ ] Press squish and a light haptic
+- [x] Core Motion tilt source
+- [x] Drag-gesture tilt for the simulator and as the idle fallback
+- [x] Spring on the tilt angles
+- [x] Specular glare that follows tilt
+- [x] Press squish and a light haptic
+- [x] Reduce Motion freezes tilt, glare, and ambient loops
+
+Holo foil is a later skin, not this phase.
 
 ## Phase 3 — Pass
 
@@ -32,11 +35,26 @@ Unofficial concept. Not affiliated with Nike. Phase 3 was built before phase 2, 
 
 ## Phase 4 — Skins
 
-- [ ] Skin model: id, name, rarity, unlock rule, visual recipe
-- [ ] Unlock engine from member stats
-- [ ] Picker with locked and unlocked states
-- [ ] Unlock animation
-- [ ] Year tiers are skins (bronze, silver, gold, holo), not a separate color system
+- [x] Skin model: id, name, rarity, unlock rule, visual recipe
+- [x] Unlock engine from member stats
+- [x] Picker with locked and unlocked states
+- [x] Unlock animation
+- [x] Years are Year Stripes, not a separate foil color system
+- [x] First skins: Year Stripes, Cement '88, Mesh '89, Patent '95, Flame
+- [x] Screenshots and a short Flame tilt clip
+
+### Later skins
+
+Not built. Same engine, original art only.
+
+- Cosmic Court — an original space-basketball theme with an original alien mascot
+- A sport series: basketball, running, soccer, tennis
+- OG Retro
+- Holo Foil
+- Air Bubbles
+- Scratch-Off
+- Launch W
+- City Edition
 
 ## Phase 5 — Locker
 

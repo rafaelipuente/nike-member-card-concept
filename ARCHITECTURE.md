@@ -1,6 +1,6 @@
 # Architecture
 
-Unofficial concept. Not affiliated with Nike. Phase 1 builds the baseline profile only. Later phases are specified here so the baseline does not paint us into a corner.
+Unofficial concept. Not affiliated with Nike. The baseline profile, the pass, tilt, and the first skins are in the tree. Later phases stay specified here so they fit the same card.
 
 ## Modules
 
@@ -40,7 +40,7 @@ Years are whole calendar years from the join date to an injected `now`, in a Gre
 
 The baseline card shows "Since 2015", matching the reference layout. The year count and tier are already on the view model. They show in the prototype section under the fold, and they drive skins later. The baseline card does not show them as foil.
 
-`CardStyle.redesign` shows a dashed placeholder of the same size. Tilt, foil, flip, skins, and the locker are not implemented.
+`CardStyle.redesign` is the living skin card. The app opens on it. Baseline stays available from the style switch.
 
 ## Baseline screen
 
@@ -54,31 +54,23 @@ Dark profile, close to the reference layout:
 
 Colors are sampled from the reference: grouped gray `#1F1F21`, canvas and card `#111111`, a hairline card stroke so the card reads on both. Type is the system sans for chrome and the system serif for the card title. No custom font files.
 
-## Motion plan
+## Motion
 
-One tilt value feeds every effect that cares about angle: foil, glare, and the press response.
+`MotionState` is pitch, roll, press, and a flare amount. Pitch and roll are clamped to about ±0.35 radians.
 
-```
-protocol TiltSource {
-    var pitch: Double { get }  // clamped, about ±0.35 rad
-    var roll: Double { get }
-}
-```
+- Device motion comes from `CMMotionManager`. The first sample is the origin, so holding the phone still does not pin the card at an angle. A hard acceleration sets the flare.
+- A drag on the card maps into the same pitch and roll. That is the simulator path, and it also wins while a finger is down.
+- A display-link spring chases the target. It is tighter while dragging and softer on release. The card's `rotation3DEffect` reads the spring.
+- Press scales the card slightly and fires a light impact. Flame uses the same press, and a shake, to flare.
+- Reduce Motion zeros the tilt, freezes the glare, and skips the ambient loops.
 
-- `CoreMotionTiltSource` — `CMMotionManager` device motion, a modest update interval, pitch and roll from attitude. Started with the screen, stopped on disappear.
-- `DragTiltSource` — drag translation mapped into the same pitch and roll. This is the simulator path. Core Motion in the simulator does not give a useful attitude, so the drag is the fallback everywhere the sensor is idle, not only in the simulator.
-
-The view model holds the tilt. A spring (`response` about 0.35, damping about 0.7, or an equivalent small spring integrator) eases the angles toward the sensor or back to rest on release. The card's `rotation3DEffect` reads that spring, not the raw sample, so it does not jitter.
-
-Press squish is a separate `scaleEffect` on press, with a short spring and a light impact haptic (`sensoryFeedback` or `UIImpactFeedbackGenerator`). Reduce Motion, added in phase 6, skips tilt, squish, and glare travel.
-
-Phase 1 does not link Core Motion and does not install the protocol. Phase 2 adds both sources behind the protocol so the card view stays the same.
+The spring stops when it has settled, so an idle card is not rebuilding every frame. Ambient light lives inside the skin, on its own timeline.
 
 ## Animation by phase
 
-### Phase 2 — tilt, foil, squish
+### Phase 2 — tilt, glare, squish
 
-The card rotates in 3D from the spring tilt. Foil is a holographic sheen: layered gradients plus a specular highlight whose center follows tilt. Prefer a SwiftUI `colorEffect` shader for the interference bands, with a gradient stack if the shader is a poor fit. The visual inputs are a `VisualRecipe` (below), even while only the holo recipe exists, so phase 4 adds data instead of a second renderer. Press scales the card down slightly and fires a haptic.
+Built with the first skins. The redesign card tilts from the spring. A soft light follows the angle. Press squish and the light haptic are on that card. Holo foil is a later skin, not a second renderer.
 
 ### Phase 3 — flip to the pass
 
@@ -86,7 +78,7 @@ Built ahead of phase 2. Tapping the member card, including the pass row, springs
 
 ### Phase 4 — skins, picker, unlocks
 
-See Skins. The picker presents locked and unlocked skins. Selecting an unlocked skin swaps the recipe on the card. A newly unlocked skin plays a short sheen sweep and scale. Reduce Motion fades it in.
+Built. The picker is a bottom sheet. Unlocked skins are materials you can select. Locked skins are blurred and name the missing stat. Choosing one crossfades the card with a short blur and scale. A newly unlocked skin plays a light sweep and a scale, then settles. Reduce Motion skips that sweep. The selection is stored on device.
 
 ### Phase 5 — locker
 
@@ -96,13 +88,13 @@ Swipe up on the card. Recent fake purchases fan out like a deck: each tile offse
 
 - Share: `ImageRenderer` draws the current card, `ShareLink` presents that image. No upload of our own.
 - The "since" year can roll as a digit animation when a skin celebration wants it. The resting card still reads as a year.
-- Shake: Core Motion user acceleration over a threshold drops confetti made of original shoe-outline shapes. The same drag/simulator note applies; a debug button can fire it when the sensor is idle.
+- Shake: a hard acceleration can flare Flame today. A later easter egg may add confetti made of original abstract shapes, not shoe silhouettes. A debug control can fire the flare when the sensor is idle.
 - Reduce Motion: no tilt, no foil travel, no confetti, no 3D flip, no digit roll. Crossfades and static recipes stay.
 - VoiceOver labels already started on the baseline card stay accurate as the card gains a back and a skin name.
 
 ## Skins
 
-Skins replace a separate "tier foil colors" idea. Bronze, silver, gold, and holo are skins whose rule is membership years. Phase 2's foil is the holo recipe running on the tilt renderer. Phase 4 fills in the catalog and the picker.
+Skins are data. Years are not a second color system. Membership length is the Year Stripes skin. Bronze, silver, gold, and holo foil are not built. A later Holo Foil skin can use the same renderer.
 
 ### Skin
 
@@ -110,7 +102,7 @@ Skins replace a separate "tier foil colors" idea. Bronze, silver, gold, and holo
 - `name`
 - `rarity`: common, rare, epic, exclusive
 - `unlock`: a rule the engine can evaluate
-- `recipe`: how the card is drawn
+- `recipe`: palette, pattern, effect, noise scale, sheen
 
 ### Unlock rule
 
@@ -121,46 +113,32 @@ A small enum, not a scripting language:
 - purchase count at least N
 - streak at least N
 - launch wins at least N
-- event flag (a fake id, such as a launch weekend)
 
-### Visual recipe
-
-Plain data the renderer already understands after phase 2:
-
-- base gradient stops
-- foil tint and intensity
-- shader parameters (noise scale, band angle, sheen)
-- pattern: none, grid, speck, or arc
-
-No bitmaps of real products. Patterns are drawn.
+`UnlockEngine` is a pure function from a rule and `MemberStats` to unlocked or not. The view model asks it. The view does not.
 
 ### Member stats
 
 ```
-years, purchaseCount, streak, launchWins, eventFlags
+years, purchaseCount, purchaseStreak, launchWins
 ```
 
-Phase 1 only has years, from the join date. Later phases add fake orders and fake events locally. The unlock engine is a pure function from stats to the set of unlocked skin ids. The view model asks it. The view does not.
+Years start from the join date. The other three are fake and editable in the debug panel under the fold, so each rule can be crossed on a simulator.
+
+### First catalog
+
+| Skin | Rarity | Unlocks when | Hero |
+| --- | --- | --- | --- |
+| Year Stripes | common | always | one soft stripe per completed year |
+| Cement '88 | rare | 8 years | concrete grain, a court line, a large '88 |
+| Mesh '89 | rare | 4 purchases | a fine mesh, a panel, the word FLIGHT |
+| Patent '95 | rare | 1 launch win | gloss, a sheen that follows tilt, an icy edge |
+| Flame | epic | a 3-purchase streak | a metal rim of heat; Canvas if the shader is off |
+
+Art is drawn in code. No logos, no shoe shapes, no signature prints, no borrowed character names. Generic materials, palettes, and years are the whole idea. The Flame rim is a Metal stitchable shader on a rounded-rect distance field. Snapshots use the Canvas rim so they do not depend on the GPU. A check with `ImageRenderer` still showed the shader rim, so a later share image can include it.
 
 ### Picker
 
-A grid on the card flow. Unlocked skins are selectable. Locked skins are dimmed, show a lock, and a short line of what is missing ("10 years", "a launch win"). When stats cross a rule, that skin plays the unlock animation once.
-
-### Example catalog
-
-These are the intended first skins, not built yet:
-
-| Skin | Rarity | Unlocks when |
-| --- | --- | --- |
-| Plain | common | always (the baseline look) |
-| Silver foil | rare | 3 years |
-| Gold foil | epic | 6 years |
-| Holo | exclusive | 10 years |
-| Streak | rare | 4-week streak |
-| Rotation | epic | 12 purchases |
-| Launch night | exclusive | 1 launch win |
-
-All of that art is original.
+A sheet over the profile. Locked tiles are blurred and say what is missing. The chosen skin is remembered. Crossing a rule plays the unlock once and selects that skin.
 
 ## Share
 
@@ -170,11 +148,11 @@ Phase 6. `ImageRenderer` snapshots the card view at screen scale. `ShareLink` ha
 
 - Unit tests on `Membership` and `ProfileViewModel`: year boundaries, each tier edge (2/3, 5/6, 9/10), future join dates, Alex Rivera on 14 Dec 2026 (11 years, holo), and the card-style switch.
 - Snapshot test of the baseline card with pointfreeco/swift-snapshot-testing, fixed size, dark traits, scale 3. Recorded on the iPhone 16 Pro simulator and checked in.
-- Phase 4 adds unit tests for the unlock engine with injected stats. No clocks, no motion.
-- Snapshots stay on resting, motion-free frames. Shader and tilt behavior are checked in the simulator with the drag fallback, not with a pixel-perfect motion test.
-- Phase 1 includes the membership and view-model tests, plus the resting baseline-card snapshot. The full profile screen, the redesign placeholder, and other iOS versions are not snapshotted.
+- Unlock rules, the year-stripe count, and recipe decoding are unit tests. Snapshots are one resting frame per skin, motion at zero, shader off.
+- Tilt, the Flame shader, and the picker are checked in the simulator. There is no pixel test of a moving card.
+- The full profile screen and other iOS versions are not snapshotted. Each skin has its own resting snapshot.
 - Phase 3 tests the QR payload and pixel size, the "Member Since" line, and a snapshot of the pass. The flip, the drag, Reduce Motion, and the brightness change are not automated.
 
-## Explicitly out of phase 1
+## Still ahead
 
-Core Motion, shaders, flip, QR image, skins, locker, share, confetti, and Reduce Motion behavior. The debug toggle only swaps in the placeholder card.
+The locker, share, and confetti are not built. Tilt, the pass, and the first skins are.

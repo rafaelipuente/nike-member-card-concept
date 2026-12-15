@@ -2,6 +2,49 @@
 
 Unofficial concept. Not affiliated with Nike. Newest entries at the top.
 
+## 2026-12-14 — Tilt and the first skins
+
+### Built
+
+Phase 2 motion and the first skin catalog, on one branch, before the locker.
+
+- A shared tilt value from device motion, with drag as the fallback, chased by a spring
+- Press squish, a light haptic, and a glare that follows the angle
+- Reduce Motion holds the card still
+- A skin is data: id, name, rarity, an unlock rule, and a recipe
+- The unlock engine reads years, purchases, streak, and launch wins
+- A picker with locked and unlocked states, a saved selection, and an unlock sweep
+- Five skins: Year Stripes, Cement '88, Mesh '89, Patent '95, and Flame
+- Flame's rim is a Metal shader. The snapshot uses a Canvas rim
+- Debug steppers under the fold so each rule can be crossed
+- Screenshots of each skin and the picker, plus a short tilt clip
+
+### Decisions
+
+The card should feel like a quiet luxury object. One material, one hero moment, system type, and a lot of empty space. No cartoon fire, no extra chrome.
+
+The public repo stays clear of borrowed marks. There is no swoosh, no shoe drawing, no signature print, and no brand or character name on a card. Cement is grain, a court line, and a large '88. Mesh is a grid and the word FLIGHT. Flame is heat along the edge. Palettes and years are generic.
+
+Years are Year Stripes, one stripe per completed year. They are not a bronze-to-holo color chart. Holo foil can be a later skin on this same renderer.
+
+Alex starts with 11 years, so Cement '88 is already open. Mesh needs 4 purchases, Patent '95 needs a launch win, and Flame needs a streak of 3. The steppers change those fake stats.
+
+### Problems
+
+The Metal compiler was not installed. After it was downloaded, the shader built. The first rim was almost invisible on the simulator, and a full-flare render looked cloudy. The rim is narrower now and still readable at rest.
+
+A soft light on the card first read as a gray oval. It is a top wash now.
+
+The first tilt clip was just over the size limit. A shorter take is about 9.6 MB.
+
+### Tests
+
+33 tests, 0 failures, on iPhone 16 Pro / iOS 18.5. That includes the earlier 14, plus unlock rules, stripe count, recipe decoding, five resting skin snapshots, and an image-render check.
+
+The shader does show up in `ImageRenderer`. A Flame card rendered with the shader had a hotter edge than the same card rendered with the Canvas rim. A later share image can include that rim. It will be one frame, not the animation.
+
+Untested: device motion and shake were not tried on a phone. The clip uses a demo driver, not a finger. Reduce Motion was not switched on in the simulator. The haptic was not felt. The unlock sweep was not triggered from the steppers on screen. Frame rate was not measured. Other iOS versions were not compared.
+
 ## 2026-12-14 — Phase 3 member pass
 
 ### Built
